@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Belajar Matematika – Lat_Math & Gasing</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" type="image/svg+xml"
+href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' rx='12' fill='%230b1220'/%3E%3Ctext x='8' y='52' font-size='50'%3E%F0%9F%8C%80%3C/text%3E%3C/svg%3E" />
+
+</head>
+<body>
+  <div class="container">
+    <header class="no-print">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div class="title">
+          <b>Belajar Matematika</b><br><span class="muted">Lat_Math (operasi & deret) + Gasing (apel) • IndexedDB • Cetak 58mm</span>
+        </div>
+      </div>
+      <div class="mode-switch">
+        <button class="mode-btn active" data-mode="lat">Mode: Lat_Math</button>
+        <button class="mode-btn" data-mode="gasing">Mode: Gasing</button>
+      </div>
+    </header>
+
+    <!-- ========== MODE: LAT_MATH ========== -->
+    <section id="mode-lat" style="display:block">
+      <section class="grid">
+        <div class="card">
+          <h3>Pengaturan Soal</h3>
+          <div class="row">
+            <label for="level">Tingkat</label>
+            <select id="level">
+              <option value="pemula">Pemula</option>
+              <option value="ahli">Ahli</option>
+              <option value="mahir">Mahir</option>
+              <option value="legend">Legend</option>
+            </select>
+
+            <label for="perOp">Jumlah per operasi</label>
+            <input id="perOp" type="number" min="1" max="50" value="10" />
+          </div>
+          <div class="sep"></div>
+          <div>
+            <div class="muted">Pilih operasi</div>
+            <div class="check-wrap" id="ops"></div>
+            <div class="muted" style="margin-top:6px">Termasuk <b>Deret (penjumlahan koran)</b> 10 angka (tampil 5 kolom).</div>
+          </div>
+          <div class="sep"></div>
+          <div class="row">
+            <button id="btnGen" class="btn btn-primary">Generate Soal</button>
+            <button id="btnClear" class="btn btn-ghost">Bersihkan</button>
+          </div>
+          <div id="genInfo" class="muted" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card">
+          <h3>Latihan (Jawab di Sini)</h3>
+          <div class="row">
+            <span class="pill timer" id="timer">00:00</span>
+            <span class="pill">Level: <b id="curLevel">-</b></span>
+            <span class="pill">Soal: <b id="curCount">0</b></span>
+          </div>
+          <div id="qList" class="list" style="min-height:120px; margin-top:8px;"></div>
+          <div class="row" style="justify-content:space-between; margin-top:8px">
+            <div class="row">
+              <span class="pill ok">Benar: <b id="okCount">0</b></span>
+              <span class="pill no">Salah: <b id="noCount">0</b></span>
+            </div>
+            <div class="row">
+              <button id="btnCheck" class="btn btn-primary">Periksa Jawaban</button>
+              <button id="btnSave" class="btn btn-ghost" disabled>Simpan Hasil</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:12px">
+        <h3>Cetak 58mm</h3>
+        <div class="row">
+          <label for="p-title">Judul</label>
+          <input id="p-title" type="text" placeholder="Latihan Matematika" value="Latihan Matematika"/>
+          <label for="p-name">Nama</label>
+          <input id="p-name" type="text" placeholder="(opsional)"/>
+          <button id="btnBuildTicket" class="btn btn-primary">Susun Halaman Cetak</button>
+          <button onclick="window.print()" class="btn btn-warn">Print sekarang</button>
+        </div>
+        <div id="printPreview" class="ticket" style="margin-top:12px;background:#fff;color:#000;padding:8px; border-radius:8px;"></div>
+        <div class="muted">Tips: di dialog print, pilih kertas <b>58mm</b>, nonaktifkan header/footer, margin <b>default/3mm</b>.</div>
+      </section>
+
+      <section class="card" style="margin-top:12px">
+        <h3>Statistik</h3>
+        <div class="row kpi">
+          <div class="pill">Total Sesi: <b id="k-sessions">0</b></div>
+          <div class="pill">Total Soal: <b id="k-questions">0</b></div>
+          <div class="pill">Akurasi: <b id="k-acc">0%</b></div>
+          <div class="pill">Rata2 Waktu: <b id="k-avgTime">0:00</b></div>
+        </div>
+        <div class="sep"></div>
+        <h4>Ringkasan per Operasi & Level</h4>
+        <div class="history">
+          <table id="tblBreak">
+            <thead><tr><th>Operasi</th><th>Level</th><th class="right">Benar</th><th class="right">Salah</th><th class="right">Akurasi</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="sep"></div>
+        <h4>Riwayat Sesi</h4>
+        <div class="history">
+          <table id="tblSessions">
+            <thead><tr><th>Tanggal</th><th>Level</th><th>Ops</th><th class="right">Soal</th><th class="right">Benar</th><th class="right">Salah</th><th class="right">Durasi</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="sep"></div>
+        <h4>Data & Utilitas</h4>
+        <div class="row">
+          <button id="btnExport" class="btn btn-ghost">Export JSON</button>
+          <input id="fileImport" type="file" accept="application/json" style="display:none" />
+          <button id="btnImport" class="btn btn-ghost">Import JSON</button>
+          <button id="btnWipe" class="btn btn-warn">Hapus Semua Data</button>
+        </div>
+        <div id="dataInfo" class="muted" style="margin-top:8px"></div>
+      </section>
+    </section>
+
+    <!-- ========== MODE: GASING (apel) ========== -->
+    <section id="mode-gasing" style="display:none">
+      <div class="row">
+        <div class="card" style="flex:1 1 620px">
+          <div class="card-body">
+            <div class="row">
+              <label>Mode:
+                <select id="g-mode">
+                  <option value="pair10">Pasangan → 10</option>
+                  <option value="combo">Kombinasi (A = B + ?)</option>
+                </select>
+              </label>
+              <button id="g-btn-new" class="btn btn-primary">Generate Soal</button>
+              <button id="g-btn-print-q" class="btn btn-ghost">Cetak Soal 58mm</button>
+              <button id="g-btn-print-s" class="btn btn-ghost">Cetak Statistik 58mm</button>
+              <button id="g-btn-reset" class="btn btn-warn">Reset Data</button>
+            </div>
+            <div id="g-play" style="margin-top:12px">
+              <div class="muted">Klik <b>Generate Soal</b> untuk memulai. Waktu akan berjalan otomatis.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="flex:1 1 380px">
+          <div class="card-body">
+            <h3 style="margin:0 0 8px 0;">Riwayat</h3>
+            <div style="max-height: 420px; overflow:auto">
+              <table id="g-table">
+                <thead><tr><th>#</th><th>Waktu</th><th>Mode</th><th>Soal</th><th>Jawab</th><th>Benar?</th><th>Durasi</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="kpi" style="margin-top:10px">
+              <span class="pill">Benar: <b id="g-ok">0</b></span>
+              <span class="pill">Salah: <b id="g-no">0</b></span>
+              <span class="pill">Akurasi: <b id="g-acc">0%</b></span>
+              <span class="pill">⏱️ Rata2: <b id="g-avg">0.0s</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="print-root" style="display:none"></div>
+    </section>
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html>
